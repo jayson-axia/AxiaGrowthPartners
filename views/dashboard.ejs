@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Email Reply Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .main-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 25px;
+        }
+
+        .email-list {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .email-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .email-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .email-item.unread {
+            border-left-color: #ff6b6b;
+            background: linear-gradient(135deg, #fff 0%, #f8f9ff 100%);
+        }
+
+        .email-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .sender-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .sender-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .email-time {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .email-subject {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #444;
+        }
+
+        .email-preview {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .source-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .smartlead {
+            background: #e8f5e8;
+            color: #2d5016;
+        }
+
+        .ghl {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .gmail {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        .reply-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            height: fit-content;
+        }
+
+        .reply-to {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .reply-editor {
+            width: 100%;
+            min-height: 300px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .reply-editor:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .reply-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e9ecef;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .integration-status {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .connected {
+            background: #e8f5e8;
+            color: #2d5016;
+        }
+
+        .disconnected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .connected .status-dot {
+            background: #4caf50;
+        }
+
+        .disconnected .status-dot {
+            background: #f44336;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .reply-panel {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 Unified Email Hub</h1>
+            <p>Manage all your email conversations from Smartlead, GoHighLevel, and other platforms in one place</p>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.unreadReplies %></div>
+                    <div>Unread Replies</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.totalConversations %></div>
+                    <div>Total Conversations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.responseRate %></div>
+                    <div>Response Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.avgResponseTime %></div>
+                    <div>Avg Response Time</div>
+                </div>
+            </div>
+
+            <div class="integration-status">
+                <div class="status-indicator <%= integrationStatus.smartlead %>">
+                    <span class="status-dot"></span>
+                    Smartlead <%= integrationStatus.smartlead === 'connected' ? 'Connected' : 'Disconnected' %>
+                </div>
+                <div class="status-indicator <%= integrationStatus.gohighlevel %>">
+                    <span class="status-dot"></span>
+                    GoHighLevel <%= integrationStatus.gohighlevel === 'connected' ? 'Connected' : 'Disconnected' %>
+                </div>
+                <div class="status-indicator <%= integrationStatus.gmail %>">
+                    <span class="status-dot"></span>
+                    Gmail <%= integrationStatus.gmail === 'connected' ? 'Connected' : 'Sync Pending' %>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="email-list">
+                <input type="text" class="search-box" placeholder="🔍 Search conversations..." id="search-input">
+                
+                <div class="filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="unread">Unread</button>
+                    <button class="filter-btn" data-filter="smartlead">Smartlead</button>
+                    <button class="filter-btn" data-filter="ghl">GoHighLevel</button>
+                    <button class="filter-btn" data-filter="high">High Priority</button>
+                </div>
+
+                <div id="email-container">
+                    <% emails.forEach(email => { %>
+                        <div class="email-item <%= email.unread ? 'unread' : '' %>" data-email-id="<%= email.id %>" onclick="selectEmail(this, <%= email.id %>)">
+                            <div class="email-header">
+                                <div class="sender-info">
+                                    <div class="avatar"><%= email.sender.avatar %></div>
+                                    <div>
+                                        <div class="sender-name"><%= email.sender.name %></div>
+                                        <div class="email-time"><%= email.time %></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="email-subject"><%= email.subject %></div>
+                            <div class="email-preview"><%= email.preview %></div>
+                            <span class="source-badge <%= email.source %>">
+                                <%= email.source === 'smartlead' ? 'Smartlead' : 
+                                    email.source === 'ghl' ? 'GoHighLevel' : 
+                                    'Gmail' %>
+                            </span>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+
+            <div class="reply-panel">
+                <h3>💬 Quick Reply</h3>
+                
+                <div class="reply-to" id="reply-to-section">
+                    <strong>To:</strong> <span id="recipient-name">Select an email</span><br>
+                    <strong>Subject:</strong> <span id="reply-subject">-</span><br>
+                    <strong>Source:</strong> <span id="email-source">-</span>
+                </div>
+
+                <textarea class="reply-editor" id="reply-message" placeholder="Type your reply here...
+
+Hi [Name],
+
+Thank you for your message! I appreciate you taking the time to reach out.
+
+[Your response here]
+
+Best regards,
+[Your Name]"></textarea>
+
+                <div class="reply-actions">
+                    <button class="btn btn-primary" onclick="sendReply()">🚀 Send Reply</button>
+                    <button class="btn btn-secondary" onclick="saveDraft()">💾 Save Draft</button>
+                    <button class="btn btn-secondary" onclick="addToGHL()">➕ Add to GHL</button>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h4>📋 Quick Actions</h4>
+                    <div class="reply-actions" style="margin-top: 10px;">
+                        <button class="btn btn-secondary" onclick="markInterested()">✅ Mark Interested</button>
+                        <button class="btn btn-secondary" onclick="scheduleFollowup()">⏰ Schedule Follow-up</button>
+                        <button class="btn btn-secondary" onclick="addToSequence()">📨 Add to Sequence</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentEmailId = null;
+
+        function selectEmail(element, emailId) {
+            document.querySelectorAll('.email-item').forEach(item => {
+                item.style.background = item.classList.contains('unread') ? 
+                    'linear-gradient(135deg, #fff 0%, #f8f9ff 100%)' : 'white';
+            });
+            
+            element.style.background = 'linear-gradient(135deg, #f8f9ff 0%, #fff 100%)';
+            element.classList.remove('unread');
+            
+            currentEmailId = emailId;
+            
+            fetch(`/api/email/${emailId}`)
+                .then(response => response.json())
+                .then(email => {
+                    document.getElementById('recipient-name').textContent = `${email.sender.name} (${email.sender.email})`;
+                    document.getElementById('reply-subject').textContent = `RE: ${email.subject}`;
+                    document.getElementById('email-source').textContent = email.source.charAt(0).toUpperCase() + email.source.slice(1);
+                })
+                .catch(error => console.error('Error fetching email details:', error));
+        }
+
+        function sendReply() {
+            if (!currentEmailId) {
+                alert('Please select an email first');
+                return;
+            }
+
+            const message = document.getElementById('reply-message').value;
+            if (!message.trim()) {
+                alert('Please enter a message');
+                return;
+            }
+
+            fetch('/api/reply', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    emailId: currentEmailId,
+                    message: message
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Reply sent successfully! 📧');
+                    document.getElementById('reply-message').value = '';
+                } else {
+                    alert('Error sending reply: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error sending reply');
+            });
+        }
+
+        function saveDraft() {
+            alert('Draft saved! 💾');
+        }
+
+        function addToGHL() {
+            if (!currentEmailId) {
+                alert('Please select an email first');
+                return;
+            }
+
+            performAction('add-to-ghl', 'Contact added to GoHighLevel! ✅');
+        }
+
+        function markInterested() {
+            if (!currentEmailId) {
+                alert('Please select an email first');
+                return;
+            }
+
+            performAction('mark-interested', 'Contact marked as interested! ✅');
+        }
+
+        function scheduleFollowup() {
+            if (!currentEmailId) {
+                alert('Please select an email first');
+                return;
+            }
+
+            performAction('schedule-followup', 'Follow-up scheduled! ⏰');
+        }
+
+        function addToSequence() {
+            if (!currentEmailId) {
+                alert('Please select an email first');
+                return;
+            }
+
+            performAction('add-to-sequence', 'Contact added to nurture sequence! 📨');
+        }
+
+        function performAction(action, successMessage) {
+            fetch(`/api/action/${action}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    emailId: currentEmailId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(successMessage);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error performing action');
+            });
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                filterEmails(filter);
+            });
+        });
+
+        document.getElementById('search-input').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            filterEmails(document.querySelector('.filter-btn.active').getAttribute('data-filter'), searchTerm);
+        });
+
+        function filterEmails(filter = 'all', search = '') {
+            const queryParams = new URLSearchParams();
+            if (filter !== 'all') queryParams.append('filter', filter);
+            if (search) queryParams.append('search', search);
+
+            fetch(`/api/emails?${queryParams}`)
+                .then(response => response.json())
+                .then(emails => {
+                    const container = document.getElementById('email-container');
+                    container.innerHTML = '';
+                    
+                    emails.forEach(email => {
+                        const emailElement = document.createElement('div');
+                        emailElement.className = `email-item ${email.unread ? 'unread' : ''}`;
+                        emailElement.setAttribute('data-email-id', email.id);
+                        emailElement.onclick = () => selectEmail(emailElement, email.id);
+                        
+                        emailElement.innerHTML = `
+                            <div class="email-header">
+                                <div class="sender-info">
+                                    <div class="avatar">${email.sender.avatar}</div>
+                                    <div>
+                                        <div class="sender-name">${email.sender.name}</div>
+                                        <div class="email-time">${email.time}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="email-subject">${email.subject}</div>
+                            <div class="email-preview">${email.preview}</div>
+                            <span class="source-badge ${email.source}">
+                                ${email.source === 'smartlead' ? 'Smartlead' : 
+                                  email.source === 'ghl' ? 'GoHighLevel' : 'Gmail'}
+                            </span>
+                        `;
+                        
+                        container.appendChild(emailElement);
+                    });
+                })
+                .catch(error => console.error('Error filtering emails:', error));
+        }
+
+        setInterval(() => {
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(stats => {
+                    console.log('Stats updated');
+                })
+                .catch(error => console.error('Error updating stats:', error));
+        }, 30000);
+    </script>
+</body>
+</html>
